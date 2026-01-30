@@ -1,110 +1,102 @@
 <!DOCTYPE html>
-<html lang="en">
+<html>
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chromatic Index</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f4;
-            margin: 0;
-            padding: 20px;
+            font-family: Arial;
+            text-align: center;
+            background: #eef5ff;
         }
         h1 {
-            text-align: center;
             color: #333;
         }
-        .graph-container {
-            display: flex;
-            justify-content: center;
-            margin: 20px auto;
-            max-width: 600px;
-            position: relative;
+        .title {
+            font-size: 22px;
+            font-weight: bold;
+            margin: 15px;
         }
-        .graph-container img {
-            max-width: 100%;
-            border: 2px solid #ddd;
-            border-radius: 8px;
-            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        .graph {
+            display: none;
+            margin: auto;
+            width: 420px;
+            border: 2px solid #555;
+            border-radius: 10px;
+            background: white;
         }
-        .button-container {
-            text-align: center;
-            margin-top: 20px;
+        .count {
+            font-size: 16px;
+            margin-top: 10px;
+            color: #444;
         }
-        .button-container button {
-            background-color: #333;
-            color: #fff;
+        button {
+            padding: 10px 25px;
+            font-size: 16px;
+            margin: 15px;
             border: none;
-            padding: 10px 20px;
-            font-size: 16px;
+            border-radius: 8px;
+            background: #4CAF50;
+            color: white;
             cursor: pointer;
-            border-radius: 5px;
-        }
-        .button-container button:disabled {
-            background-color: #aaa;
-        }
-        .graph-info {
-            text-align: center;
-            margin-top: 18px;
-            font-size: 16px;
-            color: #000000;
-        }
-        .solution-info {
-            text-align: center;
-            font-size: 20px;
-            color: #000000;
-            margin-bottom: 10px;
         }
     </style>
 </head>
+
 <body>
-    <h1>Chromatic Index: {{ chromatic_index }}</h1>
-    <div class="solution-info">
-        Solution: <span id="solutionNumber">1</span>
-    </div>
-    <div class="graph-container">
-        {% for graph in graphs %}
-            <img class="graph" src="data:image/png;base64,{{ graph }}" alt="Graph" style="display: none;">
-        {% endfor %}
-        <img class="graph" src="data:image/png;base64,{{ graphs[0] }}" alt="Graph">
-    </div>
-    <div class="graph-info">
-        Total possible solutions: {{ graphs|length +1}}
-    </div>
-    <div class="button-container">
-        <button id="prevButton" onclick="prevGraph()" >Previous</button>
-        <button id="nextButton" onclick="nextGraph()">Next</button>
-    </div>
-    <script>
-        let currentGraph = 0;
-        const graphs = document.querySelectorAll('.graph');
-        const prevButton = document.getElementById('prevButton');
-        const nextButton = document.getElementById('nextButton');
-        const graphNumber = document.getElementById('graphNumber');
 
-        function updateGraph() {
-            graphs.forEach((graph, index) => {
-                graph.style.display = index === currentGraph ? 'block' : 'none';
-            });
-            graphNumber.textContent = currentGraph + 1;
-            prevButton.disabled = currentGraph === 0;
-            nextButton.disabled = currentGraph === graphs.length - 1;
-        }
+<h1>Chromatic Index = {{ chromatic_index }}</h1>
 
-        function nextGraph() {
-            if (currentGraph < graphs.length - 1) {
-                currentGraph++;
-                updateGraph();
-            }
-        }
+<div class="title" id="title">
+    1st Possible Graph
+</div>
 
-        function prevGraph() {
-            if (currentGraph > 0) {
-                currentGraph--;
-                updateGraph();
-            }
-        }
-    </script>
+{% for g in graphs %}
+<img class="graph" src="data:image/png;base64,{{ g }}">
+{% endfor %}
+
+<!-- ✅ Total Count Display -->
+<div class="count" id="countText"></div>
+
+<div>
+    <button onclick="prev()">⬅ Previous</button>
+    <button onclick="next()">Next ➡</button>
+</div>
+
+<script>
+let index = 0;
+let graphs = document.querySelectorAll(".graph");
+
+function ordinal(n) {
+    if (n === 1) return "1st";
+    if (n === 2) return "2nd";
+    if (n === 3) return "3rd";
+    return n + "th";
+}
+
+function showGraph() {
+    graphs.forEach((g, i) => {
+        g.style.display = i === index ? "block" : "none";
+    });
+
+    document.getElementById("title").innerText =
+        ordinal(index + 1) + " Possible Graph";
+
+    document.getElementById("countText").innerText =
+        "Showing " + (index + 1) + " of " + graphs.length + " possible graphs";
+}
+
+function next() {
+    if (index < graphs.length - 1) index++;
+    showGraph();
+}
+
+function prev() {
+    if (index > 0) index--;
+    showGraph();
+}
+
+showGraph();
+</script>
+
 </body>
 </html>

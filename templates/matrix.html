@@ -2,56 +2,117 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Matrix Input</title>
+    <title>Graph Matrix</title>
+
     <style>
         body {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
-            margin: 0;
             font-family: Arial, sans-serif;
+            background: #f2f7ff;
+            text-align: center;
         }
+
         h1 {
-            text-align: center;
+            color: #333;
         }
-        form {
-            text-align: center;
-        }
+
         table {
+            margin: auto;
             border-collapse: collapse;
-            margin: 20px auto;
-            font-size: 18px;
+        }
+
+        td {
+            padding: 5px;
+        }
+
+        input.matrix-cell {
+            width: 45px;
+            height: 45px;
+            font-size: 20px;
             text-align: center;
+            cursor: pointer;
+            border-radius: 6px;
+            border: 2px solid #555;
+            background-color: white;
         }
-        table, th, td {
-            border: 1px solid black;
+
+        input.matrix-cell.active {
+            background-color: #7CFC98;
         }
-        th, td {
-            padding: 10px;
+
+        input.matrix-cell:read-only {
+            background-color: #ddd;
+            cursor: not-allowed;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 25px;
+            font-size: 18px;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #45a049;
+        }
+
+        .help {
+            margin-top: 15px;
+            font-size: 16px;
+            color: #444;
         }
     </style>
 </head>
+
 <body>
-    <div>
-        <h1>Enter Adjacency Matrix</h1>
-        <form name="matrixForm" action="{{ url_for('draw_graph_route') }}" method="POST">
-            <input type="hidden" name="num_vertices" value="{{ num_vertices }}">
-            <table>
-                {% for i in range(num_vertices) %}
-                    <tr>
-                        {% for j in range(num_vertices) %}
-                            <td>
-                                <input type="text" name="cell_{{ i }}_{{ j }}" size="1" value="0"
-                                {% if i == j %}readonly{% endif %}>
-                            </td>
-                        {% endfor %}
-                    </tr>
-                {% endfor %}
-            </table>
-            <input type="submit" value="Draw Graph">
-        </form>
-    </div>
+
+<h1>🎨 Make a Graph</h1>
+<p class="help">👉 Click the boxes to connect points</p>
+
+<form action="{{ url_for('draw_graph_route') }}" method="POST">
+    <input type="hidden" name="num_vertices" value="{{ num_vertices }}">
+
+    <table>
+        {% for i in range(num_vertices) %}
+        <tr>
+            {% for j in range(num_vertices) %}
+            <td>
+                <input type="text"
+                       name="cell_{{ i }}_{{ j }}"
+                       value="0"
+                       class="matrix-cell"
+                       {% if i == j %}readonly{% endif %}
+                       onclick="toggleCell(this, {{ i }}, {{ j }})">
+            </td>
+            {% endfor %}
+        </tr>
+        {% endfor %}
+    </table>
+
+    <button type="submit">🎯 Draw Graph</button>
+</form>
+
+<script>
+function toggleCell(cell, i, j) {
+    if (cell.readOnly) return;
+
+    if (cell.value === "0") {
+        cell.value = "1";
+        cell.classList.add("active");
+    } else {
+        cell.value = "0";
+        cell.classList.remove("active");
+    }
+
+    // Mirror value (i,j) -> (j,i)
+    let mirror = document.getElementsByName(`cell_${j}_${i}`)[0];
+    mirror.value = cell.value;
+    mirror.className = cell.className;
+}
+</script>
+
 </body>
 </html>
